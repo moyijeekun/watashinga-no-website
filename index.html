@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Website</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000;
+        }
+    </style>
+</head>
+
+<body class="bg-black flex flex-col justify-center items-center min-h-screen relative overflow-hidden text-white">
+
+    <div id="page-container" class="relative w-full h-screen overflow-hidden">
+        <!-- The single video element that will be used for all pages -->
+        <video id="bg-video" class="absolute top-0 left-0 w-full h-full object-cover -z-10" playsinline></video>
+
+        <!-- Main content container -->
+        <div id="content-container" class="relative w-full h-full flex flex-col justify-center items-center p-4 transition-transform duration-500 ease-in-out">
+
+            <!-- Video controls and progress bar container -->
+            <div class="absolute inset-x-0 bottom-4 flex flex-col items-center z-20">
+                <!-- Progress bar -->
+                <div id="progress-bar-container" class="w-4/5 h-1 bg-white bg-opacity-30 rounded-full cursor-pointer mb-2">
+                    <div id="progress-bar" class="h-full bg-red-600 rounded-full" style="width: 0%;"></div>
+                </div>
+
+                <!-- Video controls -->
+                <div id="video-controls-container" class="flex gap-2">
+                    <button id="rewind-button" class="control-button bg-white bg-opacity-20 hover:bg-opacity-50 transition-colors duration-200 px-4 py-2 rounded-full text-xl">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rewind"><path d="m7 16-4-4 4-4"/><path d="M13 16-9 4 9-4"/><path d="M13 16V8M21 16V8"/></svg>
+                    </button>
+                    <button id="play-pause-button" class="control-button bg-white bg-opacity-20 hover:bg-opacity-50 transition-colors duration-200 px-4 py-2 rounded-full text-xl">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    </button>
+                    <button id="forward-button" class="control-button bg-white bg-opacity-20 hover:bg-opacity-50 transition-colors duration-200 px-4 py-2 rounded-full text-xl">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-fast-forward"><path d="m13 16 4-4-4-4"/><path d="M19 16 23 12 19 8"/><path d="M13 16V8M5 16V8"/></svg>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Audio toggle button -->
+            <button id="audio-control" class="control-button absolute top-8 right-8 bg-white bg-opacity-20 hover:bg-opacity-50 transition-colors duration-200 px-4 py-2 rounded-full z-20">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            </button>
+
+            <!-- Navigation buttons -->
+            <div class="absolute inset-y-0 flex items-center justify-between w-full px-8">
+                <button id="back-page-button" class="control-button hidden bg-black bg-opacity-50 hover:bg-opacity-75 transition-colors duration-200 px-4 py-2 rounded-full text-xl z-30">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <button id="next-page-button" class="control-button bg-black bg-opacity-50 hover:bg-opacity-75 transition-colors duration-200 px-4 py-2 rounded-full text-xl z-30">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const bgVideo = document.getElementById('bg-video');
+            const playPauseButton = document.getElementById('play-pause-button');
+            const audioControl = document.getElementById('audio-control');
+            const rewindButton = document.getElementById('rewind-button');
+            const forwardButton = document.getElementById('forward-button');
+            const progressBarContainer = document.getElementById('progress-bar-container');
+            const progressBar = document.getElementById('progress-bar');
+            const nextPageButton = document.getElementById('next-page-button');
+            const backPageButton = document.getElementById('back-page-button');
+
+            const videos = [
+                {
+                    src: 'sasuke vs itachi.mp4',
+                    title: 'sasuke vs itachi',
+                    muted: false
+                },
+                {
+                    src: 'obito.mp4',
+                    title: 'obito',
+                    muted: false
+                },
+            ];
+
+            let currentPageIndex = 0;
+
+            const updateVideoPlayer = () => {
+                const videoData = videos[currentPageIndex];
+                bgVideo.src = videoData.src;
+                bgVideo.muted = videoData.muted;
+                bgVideo.load();
+                bgVideo.pause();
+
+                // Show/hide navigation buttons
+                backPageButton.classList.toggle('hidden', currentPageIndex === 0);
+                nextPageButton.classList.toggle('hidden', currentPageIndex === videos.length - 1);
+                
+                // Reset controls
+                playPauseButton.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
+                
+                // Update audio icon based on initial state
+                if (bgVideo.muted) {
+                    audioControl.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-x"><path d="M11 5 6 9H2v6h4l5 4V5z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>';
+                } else {
+                    audioControl.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+                }
+
+                progressBar.style.width = '0%';
+            };
+
+            const togglePlayPause = () => {
+                if (bgVideo.paused) {
+                    bgVideo.play();
+                    playPauseButton.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pause"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+                } else {
+                    bgVideo.pause();
+                    playPauseButton.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
+                }
+            };
+            
+            const toggleAudio = () => {
+                bgVideo.muted = !bgVideo.muted;
+                if (bgVideo.muted) {
+                    audioControl.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-x"><path d="M11 5 6 9H2v6h4l5 4V5z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>';
+                } else {
+                    audioControl.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+                }
+            };
+            
+            // Event listeners
+            playPauseButton.addEventListener('click', togglePlayPause);
+            audioControl.addEventListener('click', toggleAudio);
+            
+            rewindButton.addEventListener('click', () => {
+                bgVideo.currentTime = Math.max(0, bgVideo.currentTime - 5);
+            });
+            
+            forwardButton.addEventListener('click', () => {
+                bgVideo.currentTime = Math.min(bgVideo.duration, bgVideo.currentTime + 5);
+            });
+            
+            progressBarContainer.addEventListener('click', (e) => {
+                const rect = progressBarContainer.getBoundingClientRect();
+                const clickPosition = e.clientX - rect.left;
+                const duration = bgVideo.duration;
+                const newTime = (clickPosition / rect.width) * duration;
+                bgVideo.currentTime = newTime;
+            });
+
+            nextPageButton.addEventListener('click', () => {
+                if (currentPageIndex < videos.length - 1) {
+                    currentPageIndex++;
+                    updateVideoPlayer();
+                }
+            });
+
+            backPageButton.addEventListener('click', () => {
+                if (currentPageIndex > 0) {
+                    currentPageIndex--;
+                    updateVideoPlayer();
+                }
+            });
+            
+            // Video events
+            bgVideo.addEventListener('timeupdate', () => {
+                if (bgVideo.duration) {
+                    const percentage = (bgVideo.currentTime / bgVideo.duration) * 100;
+                    progressBar.style.width = percentage + '%';
+                }
+            });
+
+            bgVideo.addEventListener('ended', () => {
+                bgVideo.currentTime = 0;
+                bgVideo.play();
+            });
+
+            // Initial load
+            updateVideoPlayer();
+        });
+    </script>
+</body>
+
+</html>
